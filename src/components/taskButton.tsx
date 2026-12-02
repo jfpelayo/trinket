@@ -2,19 +2,28 @@ import { ImageBackground, Pressable, StyleSheet, Text } from "react-native";
 
  type Props = {
     label: string;
+    done: boolean;
+    onPress: () => void;
  }
 
 const paper = require('@/assets/images/mappaper.png');
 
- export default function TaskButton({ label }: Props) {
+ export default function TaskButton({ label, done, onPress }: Props) {
     return (
-        <Pressable style={styles.button} onPress={() => alert('task complete!')}>
-            {/* <ImageBackground source={paper} contentFit='fill' style={styles.buttonImg}></ImageBackground> */}
+        <Pressable
+            style={[styles.button, done && styles.buttonDone]}
+            onPress={onPress}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: done }}>
             <ImageBackground
             source={paper}
-            // contentFit="fill"    
+            // on web the image defaults to its full pixel size, so only its top-left
+            // corner shows; this sizes it to the strip (cropped, not stretched)
+            imageStyle={styles.paper}
+            resizeMode="cover"
             style={styles.buttonImg}>
-                <Text style={styles.buttonLabel}>{label}</Text>
+                <Text style={styles.check}>{done ? '☑' : '☐'}</Text>
+                <Text style={[styles.buttonLabel, done && styles.buttonLabelDone]}>{label}</Text>
             </ImageBackground>
         </Pressable>
     );
@@ -22,19 +31,9 @@ const paper = require('@/assets/images/mappaper.png');
 
 const styles = StyleSheet.create({
     button: {
-        padding: 80,
+        width: '85%',
         alignSelf: 'center',
-        position: 'absolute',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexDirection: 'row',
-        borderColor: 'black',
-        width: '100%'
-    },
-    buttonImg: {
-        overflow: 'hidden',
-        padding: 20,
-        flex: 1,
+        marginBottom: 12,
         shadowColor: '#000000',
         shadowOffset: {
             width: 0,
@@ -43,12 +42,31 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.25,
         shadowRadius: 3.84,
     },
+    buttonDone: {
+        opacity: 0.6
+    },
+    buttonImg: {
+        overflow: 'hidden',
+        padding: 20,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 6
+    },
+    paper: {
+        width: '100%',
+        height: '100%'
+    },
+    check: {
+        color: '#3d2508',
+        fontSize: 24,
+        marginRight: 10
+    },
     buttonLabel: {
-        color: 'white',
+        color: '#3d2508',
         fontSize: 16,
-        padding: 10,
-        verticalAlign: 'middle',
-        alignSelf: 'center',
-        width: '100%'
+        flex: 1
+    },
+    buttonLabelDone: {
+        textDecorationLine: 'line-through'
     },
  });
