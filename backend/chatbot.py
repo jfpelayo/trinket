@@ -44,7 +44,11 @@ PERSONA_PROMPT = (
 class ChatMessage(BaseModel):
     message: str = Field(max_length=2000)
 
-
+class ChatHistoryMessage(BaseModel):
+  role: Literal["user", "assistant"]
+  text: str
+  created_at: datetime
+    
 def echo_reply(message: str) -> str:
     return f"Trinket received your message: {message}"
 
@@ -82,24 +86,54 @@ async def chat(
     request: ChatMessage,
     ctx: ProfileContext = Depends(get_profile_context),
 ):
+    user_message = request.message.strip()
+    if not user_message:
+        raise HTTPException(status_code=422, detail="Please enter a message.")
+
+    reply = echo_reply(user_message)
+    
     api_key = os.getenv("GROQ_API_KEY", "").strip()
-    if not api_key:
-        return {"reply": echo_reply(request.message)}
+    if api_key:
+        try:
+            reply = await ask_groq(user_message, api_key)
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+            logger.warning(
+                "Groq chat failed for user %s; using echo fallback",
+                ctx.user_id,
+                exc_info=True,
+            )
+
     try:
-        return {"reply": await ask_groq(request.message, api_key)}
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
-        logger.warning(
-            "Groq chat failed for user %s; using echo fallback",
-            ctx.user_id,
-            exc_info=True,
+        await run_in_threadpool(
+            save_chat_turn,
+            connect(),
+            user_message,
+            reply,
+            access_token=ctx.access_token,
         )
-        return {"reply": echo_reply(request.message)}
+    except Exception:
+        logger.exception("Could not save chat turn for user %s", ctx.user_id)
 
+    return {"reply": reply}
+  
+@router.get("/api/v1/chat/history", response_model=list[ChatHistoryMessage])
+def chat_history(ctx: ProfileContext = Depends(get_profile_context)):
+    client = connect()
+    client.postgrest.auth(ctx.access_token)
+    messages = []
+    for turn in load_chat_turns(client):
+        messages.extend([
+            {"role": "user", "text": turn["student_message"],
+             "created_at": turn["created_at"]},
+            {"role": "assistant", "text": turn["assistant_reply"],
+             "created_at": turn["created_at"]},
+        ])
+    return messages
 
-# Legacy alias kept for the incoming caller; hidden from the schema.
+"""# Legacy alias kept for the incoming caller; hidden from the schema.
 @router.post("/chat", include_in_schema=False)
 async def chat_legacy(
     request: ChatMessage,
     ctx: ProfileContext = Depends(get_profile_context),
 ):
-    return await chat(request, ctx)
+    return await chat(request, ctx)"""
