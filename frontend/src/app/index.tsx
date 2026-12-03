@@ -1,6 +1,7 @@
 import { PirataOne_400Regular, useFonts } from "@expo-google-fonts/pirata-one";
 import { Image, ImageBackground } from "expo-image";
 import { router } from "expo-router";
+import React from "react";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -167,32 +168,90 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  welcome: {
+    width: '80%',
+    height: 120,
+    alignSelf: 'center',
+    marginTop: 24,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  form: {
+    width: '85%',
+    alignSelf: 'center',
+    gap: 12,
+    paddingVertical: 24,
   },
-  title: {
+  previewBanner: {
     textAlign: 'center',
+    color: '#40300f',
+    fontSize: 14,
   },
-  code: {
-    textTransform: 'uppercase',
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    minHeight: 64,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  fieldIcon: {
+    width: 32,
+    height: 32,
+    marginRight: 8,
+  },
+  fieldTextWrap: {
+    flex: 1,
+  },
+  fieldLabel: {
+    fontSize: 14,
+    color: '#40300f',
+  },
+  input: {
+    fontSize: 18,
+    color: '#40300f',
+    paddingVertical: 4,
+  },
+  disabledButtonWrap: {
+    alignSelf: 'center',
+    opacity: 0.6,
+  },
+  woodButton: {
+    width: 200,
+    height: 56,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  woodButtonText: {
+    fontSize: 20,
+    color: '#ffffff',
+  },
+  disabledNote: {
+    textAlign: 'center',
+    fontSize: 12,
+    color: '#40300f',
+  },
+  signupRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  signupText: {
+    fontSize: 14,
+    color: '#40300f',
+  },
+  signupLinkDisabled: {
+    fontSize: 14,
+    color: '#40300f',
+    opacity: 0.5,
+    textDecorationLine: 'underline',
+  },
+  previewLinkWrap: {
+    alignSelf: 'center',
+    padding: 8,
+  },
+  previewLink: {
+    fontSize: 16,
+    color: '#40300f',
+    textDecorationLine: 'underline',
+  },
+  previewLinkPressed: {
+    opacity: 0.6,
   },
 });

@@ -3,6 +3,7 @@ import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import Board from "@/components/board";
+import React from "react";
 
 const background = require("@/assets/images/onboarding-bg.svg");
 

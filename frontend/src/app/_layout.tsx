@@ -1,4 +1,6 @@
 import { Stack } from "expo-router";
+import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import React from "react";
 import { View, Image, StyleSheet, useWindowDimensions } from "react-native";
 
 // Consistent wood/parchment header across screens.
@@ -15,6 +17,7 @@ export default function RootLayout() {
       <Stack.Screen name="index" options={{ title: "Trinket", headerShown: false }} />
       <Stack.Screen name="board" options={{ title: "Quest Board" }} />
       <Stack.Screen name="upload" options={{ title: "Upload Document" }} />
+      <Stack.Screen name="shop" options={{ title: "Shop" }} />
     </Stack>
   )
 

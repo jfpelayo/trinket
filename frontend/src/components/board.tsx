@@ -1,7 +1,8 @@
   import { PirataOne_400Regular, useFonts } from "@expo-google-fonts/pirata-one";
   import { useRef, useState } from "react";
   import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-  import TaskButton from "./taskbutton";
+  import TaskButton from "./taskButton";
+import React from "react";
 
   type Props = {
     questName: string;

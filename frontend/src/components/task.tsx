@@ -1,4 +1,5 @@
 import { ImageBackground } from "expo-image";
+import React from "react";
 import { StyleSheet, View, Pressable, Text} from "react-native";
 
  type Props = {

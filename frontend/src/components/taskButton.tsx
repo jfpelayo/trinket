@@ -1,3 +1,4 @@
+import React from "react";
 import { ImageBackground, Pressable, StyleSheet, Text } from "react-native";
 
  type Props = {

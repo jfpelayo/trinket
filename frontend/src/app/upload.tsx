@@ -17,6 +17,7 @@ import {
   getApiBase,
   uploadDocument,
 } from "@/lib/upload";
+import React from "react";
 
 export default function UploadScreen() {
   const [selectedFile, setSelectedFile] =
