@@ -1,56 +1,68 @@
-# Welcome to your Expo app 👋
+# Trinket Frontend
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The mobile and web app for Trinket, a gamified productivity app with a pirate theme. Built with React Native, Expo and Expo Router. See the [root README](../README.md) for the project overview and team.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+cd frontend
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then press `w` for the web version, `i` for the iOS simulator, or `a` for Android. You can also scan the QR code with Expo Go on a phone.
 
-### Other setup steps
+Other commands:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Command | What it does |
+| --- | --- |
+| `npm run web` | Start straight into the web version |
+| `npm run ios` | Start straight into the iOS simulator |
+| `npm run android` | Start straight into the Android emulator |
+| `npm run lint` | Check the code with ESLint (Expo config) |
 
-## Learn more
+## What is built so far
 
-To learn more about developing your project with Expo, look at the following resources:
+| Screen | File | Status |
+| --- | --- | --- |
+| Login | `src/app/index.tsx` | Username and password boxes and a Log in button. No real sign-in yet: the button goes straight to the Chat tab. |
+| Chat | `src/app/maintabs/chat.tsx` | Chat bubbles with the parrot. The parrot answers with placeholder text until the chatbot is connected. |
+| Home | `src/app/maintabs/home.tsx` | Placeholder |
+| Shop | `src/app/maintabs/shop.tsx` | Placeholder |
+| Profile | `src/app/maintabs/profile.tsx` | Placeholder |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The bottom tab bar (Home, Chat, Shop, Profile) and the trinket counter in the top right live in `src/app/maintabs/_layout.tsx`. The counter shows a fixed number for now.
 
-## Join the community
+## How the layout works
 
-Join our community of developers creating universal apps.
+Every screen is designed at a fixed 500 x 900 size and wrapped in `PhoneFrame` (`src/components/phone-frame.tsx`). The frame shrinks the whole screen to fit smaller windows and never grows past the designed size, so a position like `top: 480` always lands on the same spot.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+When you add a new screen, wrap it in `PhoneFrame` unless it sits inside `maintabs`, which already has one.
+
+## Folder guide
+
+```
+frontend/
+  src/
+    app/              screens (the file path is the route)
+      index.tsx       login
+      maintabs/       the four tabs and their shared tab bar
+    components/       shared pieces such as PhoneFrame
+    constants/        theme values, including the fonts
+    hooks/            color scheme and theme hooks
+    global.css        font variables for web
+  assets/images/      backgrounds, textures, tab icons, the trinket coin
+```
+
+## Style notes
+
+- Headings and buttons use the Pirata One font, loaded in `src/app/_layout.tsx`.
+- Use the font names from `src/constants/theme.ts` instead of typing the font name in each file.
+- Images use `expo-image` (`Image` and `ImageBackground`).
+
+## Next steps
+
+- Connect the Chat tab to the chatbot backend
+- Real sign-in on the login screen
+- Build out the Home, Shop and Profile tabs
+- Make the trinket counter show the real balance
