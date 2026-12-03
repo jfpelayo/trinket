@@ -13,12 +13,17 @@ reply so the demo never breaks.
 
 import logging
 import os
+from datetime import datetime
+from typing import Literal
 
 import httpx
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from . import config  # noqa: F401  (loads root + backend .env)
+from .chat_history import load_chat_turns, save_chat_turn
+from .profiles import connect
 from .routers.profiles import ProfileContext, get_profile_context
 
 logger = logging.getLogger(__name__)
