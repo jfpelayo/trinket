@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { View, Image, StyleSheet, useWindowDimensions } from "react-native";
 
 // Consistent wood/parchment header across screens.
 const screenOptions = {
@@ -17,11 +18,10 @@ export default function RootLayout() {
     </Stack>
   )
 
-import { View, Image, StyleSheet, useWindowDimensions } from "react-native";
 // import { useSafeAreaInsets } from "react-native-safe-area-context";
 // i made background in layout so each screen that is made its own file should work with stack to have the same background
 // added stack.screen titles for log in (index) and create account page
-export default function RootLayout() {
+// export default function RootLayout() {
   const { width, height } = useWindowDimensions();
   // const insets = useSafeAreaInsets();
   return (
@@ -38,12 +38,12 @@ export default function RootLayout() {
       </Stack>
       </View>
   );
-}
+};
 
 
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
+  }
 })
