@@ -1,6 +1,6 @@
 # Trinket
 
-A productivity app. The backend extracts draft events from uploaded documents using local OCR and Ollama; persistence and real authentication are beyond the current preview scope.
+A productivity app. The backend extracts draft events from uploaded documents using local OCR and Ollama; the Chat tab uses Supabase sign-in, saved history, and Groq-hosted Qwen for the study coach.
 
 ## Layout
 

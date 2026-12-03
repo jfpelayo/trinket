@@ -63,3 +63,15 @@ compatibility check still flags existing SDK 57 patch-version drift.
 The dependency audit also reports vulnerabilities, including high and
 critical findings. Neither dependency remediation nor production
 readiness is established by this consolidation.
+
+## Study coach
+
+The **Chat** tab signs in with Supabase email/password and uses the authenticated backend.
+Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL`,
+`EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+The Groq key remains in the root `.env`, never in this frontend. Chat history
+is saved in the existing `chat_turns` table. The backend also accepts the
+conversation layout already applied to some hosted projects.
+
+Student messages and relevant goal/profile context are sent to Groq to create
+replies. The Chat tab discloses this before sign-in.

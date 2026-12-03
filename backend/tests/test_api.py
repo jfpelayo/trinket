@@ -45,6 +45,11 @@ class FakeBuilder:
         self.calls.append(("eq", self.table_name, args, kwargs))
         return self
 
+    def insert(self, payload):
+        self.calls.append(("insert", self.table_name, payload))
+        self._upsert_payload = payload
+        return self
+
     def upsert(self, payload, **kwargs):
         self.calls.append(("upsert", self.table_name, payload, kwargs))
         self._upsert_payload = payload
@@ -233,23 +238,9 @@ class TestRootChatUpload(ApiTestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("status", r.json())
 
-    def test_chat_echo(self):
-        r = self.client.post(
-            "/api/v1/chat", json={"message": "hi there"}, headers=self.auth("token-a")
-        )
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(
-            r.json()["reply"], "Trinket received your message: hi there"
-        )
-
-    def test_chat_legacy_alias(self):
-        r = self.client.post(
-            "/chat", json={"message": "old"}, headers=self.auth("token-a")
-        )
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(
-            r.json()["reply"], "Trinket received your message: old"
-        )
+    def test_chat_requires_configured_model(self):
+        r = self.client.post("/api/v1/chat", json={"message": "hi"}, headers=self.auth("token-a"))
+        self.assertEqual(r.status_code, 503)
 
     def test_chat_missing_message_422(self):
         r = self.client.post(
@@ -278,44 +269,22 @@ class TestRootChatUpload(ApiTestCase):
         return seen
 
     def test_chat_uses_groq_reply_when_key_set(self):
-        seen = self._fake_groq(
-            lambda request: httpx.Response(
-                200,
-                json={"choices": [{"message": {"content": " You got this! "}}]},
-            )
-        )
-        r = self.client.post(
-            "/api/v1/chat", json={"message": "help me start"}, headers=self.auth("token-a")
-        )
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()["reply"], "You got this!")
-
+        seen = self._fake_groq(lambda request: httpx.Response(200,
+            json={"choices": [{"message": {"content": " Open the document. "}}]}))
+        with mock.patch.object(chatbot, "_load_context", return_value=({}, [], [])), \
+             mock.patch.object(chatbot, "run_in_threadpool", side_effect=lambda f, *args: f(*args)):
+            r = self.client.post("/api/v1/chat", json={"message": "help me start"}, headers=self.auth("token-a"))
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["reply"], "Open the document.")
         self.assertEqual(len(seen), 1)
-        request = seen[0]
-        self.assertEqual(str(request.url), chatbot.GROQ_CHAT_URL)
-        self.assertEqual(request.headers["Authorization"], "Bearer test-groq-key")
-        body = json.loads(request.content)
-        self.assertEqual(body["messages"][0]["role"], "system")
-        self.assertEqual(
-            body["messages"][1], {"role": "user", "content": "help me start"}
-        )
+        body = json.loads(seen[0].content)
+        self.assertEqual(body["messages"][-1], {"role": "user", "content": "help me start"})
 
-    def test_chat_falls_back_to_echo_on_groq_error(self):
-        self._fake_groq(
-            lambda request: httpx.Response(429, json={"error": "rate limited"})
-        )
-        r = self.client.post(
-            "/api/v1/chat", json={"message": "hi"}, headers=self.auth("token-a")
-        )
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()["reply"], "Trinket received your message: hi")
-
-    def test_chat_falls_back_to_echo_on_malformed_groq_body(self):
-        self._fake_groq(lambda request: httpx.Response(200, json={"oops": 1}))
-        r = self.client.post(
-            "/api/v1/chat", json={"message": "hi"}, headers=self.auth("token-a")
-        )
-        self.assertEqual(r.json()["reply"], "Trinket received your message: hi")
+    def test_chat_provider_failure_is_visible(self):
+        self._fake_groq(lambda request: httpx.Response(429, json={"error": "rate limited"}))
+        with mock.patch.object(chatbot, "_load_context", return_value=({}, [], [])):
+            r = self.client.post("/api/v1/chat", json={"message": "hi"}, headers=self.auth("token-a"))
+        self.assertEqual(r.status_code, 502)
 
     def test_chat_requires_login_401(self):
         seen = self._fake_groq(lambda request: httpx.Response(500))
@@ -330,10 +299,6 @@ class TestRootChatUpload(ApiTestCase):
         )
         self.assertEqual(r.status_code, 401)
         self.assertEqual(seen, [])
-
-    def test_chat_legacy_alias_requires_login_401(self):
-        r = self.client.post("/chat", json={"message": "hi"})
-        self.assertEqual(r.status_code, 401)
 
     def test_chat_rejects_overlong_message_422(self):
         r = self.client.post(

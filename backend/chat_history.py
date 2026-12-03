@@ -1,35 +1,49 @@
-from backend.profiles import current_user_id
+"""Read and save history without replacing either existing chat_turns layout."""
+from uuid import uuid4
+
+from postgrest.exceptions import APIError
 
 
-def save_chat_turn(
-    client,
-    student_message: str,
-    assistant_reply: str,
-    *,
-    access_token: str | None = None,
-) -> None:
-    if access_token is None:
-        user_id = current_user_id(client)
-    else:
-        response = client.auth.get_user(access_token)
-        if response is None or response.user is None:
-            raise ValueError("Sign in before saving a chat turn.")
-        user_id = str(response.user.id)
-        client.postgrest.auth(access_token)
+def _old_layout_missing(exc):
+    return getattr(exc, 'code', None) == '42703'
 
-    client.table("chat_turns").insert({
-        "user_id": user_id,
-        "student_message": student_message,
-        "assistant_reply": assistant_reply,
-    }).execute()
 
 def load_chat_turns(client):
-    result = (
-        client.table("chat_turns")
-        .select("student_message, assistant_reply, created_at")
-        .order("created_at", desc=True)
-        .order("id", desc=True)
-        .limit(10)
-        .execute()
-    )
-    return list(reversed(result.data))
+    try:
+        rows = (client.table('chat_turns')
+            .select('student_message, assistant_reply, created_at')
+            .order('created_at', desc=True).order('id', desc=True)
+            .limit(10).execute().data)
+        return list(reversed(rows or []))
+    except APIError as exc:
+        if not _old_layout_missing(exc):
+            raise
+    rows = (client.table('chat_turns')
+        .select('message, reply, created_at')
+        .order('created_at', desc=True).order('id', desc=True)
+        .limit(10).execute().data)
+    return [{'student_message': row['message'], 'assistant_reply': row['reply'],
+             'created_at': row['created_at']} for row in reversed(rows or [])]
+
+
+def save_chat_turn(client, user_id, student_message, assistant_reply):
+    try:
+        return client.table('chat_turns').insert({
+            'user_id': user_id, 'student_message': student_message,
+            'assistant_reply': assistant_reply}).execute()
+    except APIError as exc:
+        if not _old_layout_missing(exc):
+            raise
+    # Hosted projects that already applied the newer conversation layout keep
+    # their existing history. Reuse the latest conversation for this student.
+    rows = (client.table('chat_conversations').select('id')
+        .eq('user_id', user_id).order('created_at', desc=True)
+        .limit(1).execute().data)
+    if rows:
+        conversation_id = rows[0]['id']
+    else:
+        created = client.table('chat_conversations').insert({'title': 'Study chat'}).execute().data
+        conversation_id = created[0]['id']
+    return client.table('chat_turns').insert({
+        'conversation_id': conversation_id, 'request_id': uuid4().hex,
+        'message': student_message, 'reply': assistant_reply}).execute()
