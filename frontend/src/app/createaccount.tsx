@@ -55,26 +55,26 @@ const styles = StyleSheet.create({
         //justifyContent: 'center',
     },
     usernameButton: {
-        marginTop:90,
-        width: 180,
-        height: 91,
+        marginTop: 55,
+        width: 255,
+        height: 75,
     },
     emailButton: {
-        marginTop: -20,
+        marginTop: 10,
         // aspectRatio: 175/50,
-        width: 180,
-        height: 91,
+        width: 255,
+        height: 75,
     },
     PasswordButton: {
-        marginTop: -20,
-        width: 180,
-        height: 91,
+        marginTop: 10,
+        width: 255,
+        height: 75,
     },
     signupbutton: {
-        width: 150,
-        height: 60,
+        width: 215,
+        height: 85,
         // 
-        marginTop: 20,
+        marginTop: 15,
 
         alignItems: "center",
         justifyContent: "center",
@@ -96,8 +96,9 @@ const styles = StyleSheet.create({
         // transform: [{ translateY: 100 }],
     },
     bigtrinketlogo: {
-        width: 280,
-        height: 150,
-        marginTop: 120
+        // sized for the 500x900 phone frame, same proportions as the login page
+        width: 400,
+        height: 225,
+        marginTop: 160
     }
 });
