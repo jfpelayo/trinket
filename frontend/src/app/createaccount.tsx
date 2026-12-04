@@ -1,5 +1,6 @@
 import { Pressable, Image, Text, View, StyleSheet, useWindowDimensions } from "react-native";
 import Background from "../components/screen-background";
+import PhoneFrame from "@/components/phone-frame";
 import { Link } from 'expo-router';
 import React from "react";
 // created a background component to wrap each screen's containers by adding it to the stack in layout
@@ -8,6 +9,7 @@ import React from "react";
 // 11/20/2026 added shop and chat page to tabs navigation bar
 export default function CreateAccount() {
     return (
+        <PhoneFrame>
         <Background>
             <View style={styles.container}>
                 
@@ -42,6 +44,7 @@ export default function CreateAccount() {
             </Link>
         </View>
         </Background>
+        </PhoneFrame>
     );
 }
 

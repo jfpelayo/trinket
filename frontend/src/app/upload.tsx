@@ -17,6 +17,7 @@ import {
   getApiBase,
   uploadDocument,
 } from "@/lib/upload";
+import PhoneFrame from "@/components/phone-frame";
 import React from "react";
 
 export default function UploadScreen() {
@@ -86,6 +87,7 @@ export default function UploadScreen() {
   };
 
   return (
+    <PhoneFrame>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
@@ -160,6 +162,7 @@ export default function UploadScreen() {
         </Link>
       </View>
     </ScrollView>
+    </PhoneFrame>
   );
 }
 
