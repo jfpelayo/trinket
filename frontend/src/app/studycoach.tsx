@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import PhoneFrame from '@/components/phone-frame';
+import { Link } from 'expo-router';
 
 type Message = { role: 'user' | 'assistant'; text: string; created_at?: string };
 const base = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -69,7 +71,8 @@ export default function ChatScreen() {
       setMessage('');
     } catch (e) { setError(explain(e)); } finally { setBusy(false); }
   }
-  return <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+  return <PhoneFrame><KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <Link href="/maintabs/chat" style={styles.caption}>← Back to chat</Link>
     <Text style={styles.title}>Trinket · Study coach 🌴</Text>
     <Text style={styles.caption}>One tiny step at a time.</Text>
     {!ready ? <ActivityIndicator /> : !supabase ?
@@ -95,7 +98,7 @@ export default function ChatScreen() {
         </View>
       </>}
     {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-  </KeyboardAvoidingView>;
+  </KeyboardAvoidingView></PhoneFrame>;
 }
 const styles = StyleSheet.create({
   page: { flex: 1, padding: 20, backgroundColor: '#f8f5ea' }, title: { fontSize: 24, fontWeight: '700', color: '#254c3c' },

@@ -1,5 +1,6 @@
 import { f1 } from '@/constants/theme';
 import { Image, ImageBackground } from 'expo-image';
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
@@ -99,6 +100,14 @@ export default function ChatScreen() {
         contentFit="contain"
         style={{ position: 'absolute', top: 0, alignSelf: 'center', width: 250, height: 250 }}
       />
+
+      {/* opens the teammates' chat that talks to the real backend (sign-in + study coach) */}
+      <Pressable
+        accessibilityLabel="Open study coach chat"
+        onPress={() => router.push('/studycoach')}
+        style={{ position: 'absolute', top: 30, left: 20, height: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, backgroundColor: '#3b2414' }}>
+        <Text style={{ fontSize: 16, fontFamily: f1, color: '#F5C542' }}>Study Coach</Text>
+      </Pressable>
 
     </ImageBackground>
   );
