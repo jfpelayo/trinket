@@ -77,7 +77,7 @@ return (
           <Text style={{ fontSize: 18, color: '#040000', fontFamily: 'PirataOne_400Regular' }}>
             Don&apos;t have an account?{' '}
           </Text>
-          <Pressable onPress={() => console.log('sign up pressed')}>
+          <Pressable onPress={() => router.push('/createaccount')}>
             {({ pressed }) => (
               <Text style={{ fontSize: 18, color: pressed ? '#fff' : '#040000', fontFamily: 'PirataOne_400Regular', textDecorationLine: 'underline' }}>
                 Sign Up
