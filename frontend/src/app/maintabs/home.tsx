@@ -3,7 +3,7 @@ import { ImageBackground } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 const background = require('@/assets/images/onboarding-bg.svg');
-export default function Index() {
+export default function HomeScreen() {
     return (
         <View style={styles.container}>
             <ImageBackground source={background} style={styles.image}/>
