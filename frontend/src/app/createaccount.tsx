@@ -30,7 +30,7 @@ export default function CreateAccount() {
                 style={styles.PasswordButton}
                 resizeMode="contain"
                 />
-            <Link href="/testhomepage" asChild>
+            <Link href="/maintabs/home" asChild>
                 <Pressable style={styles.signupbutton}>
                 <Image
                 source={require("../../assets/images/Sign-Up-Button.png")}
